@@ -1,0 +1,31 @@
+<input type="text" id="questionInput" placeholder="Escribe tu pregunta aquí..." />
+<button id="askButton">Preguntar</button>
+
+<div id="responseContainer"></div>
+<script>
+    document.getElementById('askButton').addEventListener('click', async () => {
+        const question = document.getElementById('questionInput').value;
+        const responseContainer = document.getElementById('responseContainer');
+        responseContainer.innerHTML = 'Cargando...';
+
+        try {
+            const response = await fetch('/api/ask', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ question })
+            });
+
+            if (!response.ok) {
+                throw new Error('Error en la solicitud');
+            }
+
+            const data = await response.json();
+            responseContainer.innerHTML = `<strong>Respuesta:</strong> ${data.answer}`;
+        } catch (error) {
+            responseContainer.innerHTML = `Error: ${error.message}`;
+        }
+    });
+
+
